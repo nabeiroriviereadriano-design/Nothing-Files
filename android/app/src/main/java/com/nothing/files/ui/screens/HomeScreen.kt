@@ -155,7 +155,7 @@ fun HomeScreen(state: AppState, onOpenFile: (String) -> Unit) {
             }
         }
 
-        // ---------- Catégories : widgets carrés, 3 par ligne ----------
+        // ---------- Catégories : widgets, 2 par ligne ----------
         item { SectionLabel("Catégories") }
         val cats = listOf(
             Triple(Category.DOWNLOADS, Icons.Outlined.Download, "Téléchargements"),
@@ -165,7 +165,7 @@ fun HomeScreen(state: AppState, onOpenFile: (String) -> Unit) {
             Triple(Category.DOCUMENTS, Icons.Outlined.Description, "Documents"),
             Triple(Category.APKS, Icons.Outlined.Android, "Applications"),
         )
-        items(cats.chunked(3)) { row ->
+        items(cats.chunked(2)) { row ->
             Row(Modifier.padding(horizontal = Nf.d.padH).padding(bottom = gap), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 row.forEach { (cat, icon, label) ->
                     CategoryWidget(icon, label, counts[cat], Modifier.weight(1f)) {
@@ -282,12 +282,12 @@ private fun RecentCard(f: FileItem, thumbs: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Widget carré : icône en cercle en haut, compteur en points, libellé en bas. */
+/** Widget : icône en cercle en haut, compteur en points, libellé en bas. */
 @Composable
 private fun CategoryWidget(icon: ImageVector, label: String, count: Int?, modifier: Modifier, onClick: () -> Unit) {
     val c = Nf.c
     Column(
-        modifier.aspectRatio(1f).clip(WidgetShape).background(c.surface).border(1.dp, c.line, WidgetShape)
+        modifier.aspectRatio(1.55f).clip(WidgetShape).background(c.surface).border(1.dp, c.line, WidgetShape)
             .clickable(role = Role.Button, onClick = onClick).padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
@@ -295,10 +295,10 @@ private fun CategoryWidget(icon: ImageVector, label: String, count: Int?, modifi
                 Icon(icon, contentDescription = null, tint = c.text, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.weight(1f))
-            if (count != null) DotMatrixText(compact(count), c.textDim, dot = 2.dp)
+            if (count != null) DotMatrixText(compact(count), c.textDim, dot = 3.dp)
         }
         Spacer(Modifier.weight(1f))
-        Text(label, color = c.text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
