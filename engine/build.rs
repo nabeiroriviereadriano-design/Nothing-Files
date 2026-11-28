@@ -12,8 +12,8 @@ fn main() {
         fs::write(out.join("libpthread.a"), b"!<arch>\n").unwrap();
         println!("cargo:rustc-link-search=native={}", out.display());
         // UnRAR ne lie pas de bibliothèque C++ (cpp_link_stdlib(None)) : on
-        // embarque la libc++ statique du NDK.
-        println!("cargo:rustc-link-lib=static=c++_static");
-        println!("cargo:rustc-link-lib=static=c++abi");
+        // embarque la libc++ statique du NDK (résolue par l'éditeur de liens dans le sysroot).
+        println!("cargo:rustc-link-lib=c++_static");
+        println!("cargo:rustc-link-lib=c++abi");
     }
 }
