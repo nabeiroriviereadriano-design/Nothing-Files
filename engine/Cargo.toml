@@ -1,0 +1,38 @@
+[package]
+name = "nf_engine"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["rar"]
+rar = ["dep:unrar"]
+android = ["dep:jni"]
+
+[dependencies]
+zip = { version = "9", default-features = false, features = ["deflate", "deflate64", "bzip2", "lzma", "zstd", "aes-crypto", "time"] }
+sevenz-rust2 = { version = "0.27", features = ["aes256", "compress"] }
+tar = "0.4"
+flate2 = "1"
+bzip2 = "0.6"
+liblzma = { version = "0.4", features = ["static", "parallel"] }
+unrar = { version = "0.5", optional = true }
+sha2 = "0.11"
+crc32fast = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+zeroize = "1"
+jni = { version = "0.21", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = true

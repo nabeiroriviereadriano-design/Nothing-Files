@@ -1,0 +1,12 @@
+engine/target/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/jniLibs/
+android/local.properties
+android/keystore.properties
+*.jks
+!android/app/signing/dev.keystore
+.idea/
+*.iml
+.DS_Store
