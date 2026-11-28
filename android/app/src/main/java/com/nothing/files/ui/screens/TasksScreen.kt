@@ -58,8 +58,8 @@ fun TasksScreen(state: AppState) {
     val history by a.prefs.history.collectAsState()
     val active = tasks.filter { it.active }
     val done = tasks.filter { !it.active }.reversed()
-    LazyColumn(Modifier.fillMaxSize().background(Nf.c.bg), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { NfTopBar("Tâches", if (active.isEmpty()) "Aucune tâche en cours" else "${active.size} en cours", onBack = if (state.stack.size > 1) ({ state.pop() }) else null) {
+    LazyColumn(Modifier.fillMaxSize().background(Nf.c.bg), contentPadding = PaddingValues(bottom = 110.dp)) {
+        item { NfTopBar("Tâches", if (active.isEmpty()) "Aucune tâche en cours" else "${active.size} en cours", dotTitle = true, onBack = if (state.stack.size > 1) ({ state.pop() }) else null) {
             if (done.isNotEmpty()) TextButton(onClick = { a.tasks.clearFinished() }) { Text("Effacer", color = Nf.c.textDim) }
         } }
         if (tasks.isEmpty()) item { EmptyState("Rien en cours", "Copies, extractions et compressions apparaîtront ici avec leur progression.") }

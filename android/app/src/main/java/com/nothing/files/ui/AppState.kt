@@ -29,6 +29,8 @@ class AppState(rootPath: String) {
     var clip by mutableStateOf<Clip?>(null)
     var explorerPath by mutableStateOf(rootPath)
     var snackbar by mutableStateOf<String?>(null)
+    /** Vrai quand un écran affiche sa barre de sélection (la navigation se masque). */
+    var selectionActive by mutableStateOf(false)
 
     val current: Screen get() = stack.last()
 

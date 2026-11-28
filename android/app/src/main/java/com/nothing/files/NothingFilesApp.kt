@@ -19,6 +19,7 @@ class NothingFilesApp : Application(), ImageLoaderFactory {
     lateinit var tasks: TaskManager
         private set
     val trash: Trash by lazy { Trash(repo.rootPath) }
+    val updater: com.nothing.files.update.Updater by lazy { com.nothing.files.update.Updater(this) }
 
     override fun onCreate() {
         super.onCreate()

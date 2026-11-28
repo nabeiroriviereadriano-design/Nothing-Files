@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -113,5 +114,20 @@ fun DotBar(fraction: Float, on: Color, off: Color, modifier: Modifier = Modifier
         for (i in 0 until dots) {
             drawCircle(if (i < lit) on else off, r, Offset(i * step + step / 2, size.height / 2))
         }
+    }
+}
+
+/** Trame de points discrète en arrière-plan (motif Dot Matrix). */
+fun Modifier.dotGrid(color: Color, spacing: Dp = 12.dp, radius: Dp = 1.dp): Modifier = this.drawBehind {
+    val step = spacing.toPx()
+    val r = radius.toPx()
+    var y = step / 2
+    while (y < size.height) {
+        var x = step / 2
+        while (x < size.width) {
+            drawCircle(color, r, Offset(x, y))
+            x += step
+        }
+        y += step
     }
 }

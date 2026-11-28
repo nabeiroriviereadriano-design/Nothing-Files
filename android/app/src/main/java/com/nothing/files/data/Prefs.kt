@@ -33,6 +33,7 @@ data class Settings(
     val verifyAfterCreate: Boolean = false,
     val defaultVolumeMb: Int = 0,
     val maxParallelTasks: Int = 2,
+    val autoUpdateCheck: Boolean = true,
 )
 
 /** Préférences, favoris, récents, historique. Aucun mot de passe n'est stocké ici ni ailleurs. */
@@ -76,6 +77,7 @@ class Prefs(context: Context) {
         verifyAfterCreate = sp.getBoolean("verifyAfterCreate", false),
         defaultVolumeMb = sp.getInt("defaultVolumeMb", 0),
         maxParallelTasks = sp.getInt("maxParallelTasks", 2),
+        autoUpdateCheck = sp.getBoolean("autoUpdateCheck", true),
     )
 
     fun update(block: (Settings) -> Settings) {
@@ -103,6 +105,7 @@ class Prefs(context: Context) {
             .putBoolean("verifyAfterCreate", s.verifyAfterCreate)
             .putInt("defaultVolumeMb", s.defaultVolumeMb)
             .putInt("maxParallelTasks", s.maxParallelTasks)
+            .putBoolean("autoUpdateCheck", s.autoUpdateCheck)
             .apply()
     }
 

@@ -46,6 +46,7 @@ import com.nothing.files.ui.dialogs.FolderPickerDialog
 import com.nothing.files.ui.theme.Nf
 import com.nothing.files.util.copyToClipboard
 import java.io.File
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(state: AppState) {
@@ -59,7 +60,7 @@ fun SettingsScreen(state: AppState) {
     val caps = remember { runCatching { Engine.capabilities() }.getOrNull() }
 
     LazyColumn(Modifier.fillMaxSize().background(Nf.c.bg), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { NfTopBar("Paramètres", null, onBack = { state.pop() }) }
+        item { NfTopBar("Paramètres", null, dotTitle = true, onBack = { state.pop() }) }
 
         item { SectionLabel("Apparence") }
         item { Choice("Thème", listOf(ThemeMode.DARK to "Sombre", ThemeMode.LIGHT to "Clair", ThemeMode.SYSTEM to "Système"), s.theme) { v -> a.prefs.update { it.copy(theme = v) } } }
@@ -124,10 +125,19 @@ fun SettingsScreen(state: AppState) {
             Line("Désinstaller Nothing Files", "Vide la corbeille interne puis lance la désinstallation Android") { confirmUninstall = true }
         }
 
+        item { SectionLabel("Mises à jour") }
+        item {
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            Line("Rechercher une mise à jour", "Version installée : ${a.updater.currentVersion} · source : GitHub Releases") {
+                scope.launch { a.updater.check(silent = false) }
+            }
+        }
+        item { Toggle("Vérifier au démarrage", "Seule connexion réseau de l'app ; aucun fichier n'est envoyé", s.autoUpdateCheck) { v -> a.prefs.update { it.copy(autoUpdateCheck = v) } } }
+
         item { SectionLabel("À propos") }
         item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
-                Text("Nothing Files 1.0.0 · moteur ${caps?.version ?: "non chargé"}", color = Nf.c.text)
+                Text("Nothing Files ${a.updater.currentVersion} · moteur ${caps?.version ?: "non chargé"}", color = Nf.c.text)
                 Text("Lecture : " + (caps?.read?.joinToString(", ") { it.replace("seven_z", "7z").replace('_', '.') } ?: "—"), color = Nf.c.textDim, style = MaterialTheme.typography.bodySmall)
                 Text("Création : " + (caps?.create?.joinToString(", ") { it.replace("seven_z", "7z").replace('_', '.') } ?: "—"), color = Nf.c.textDim, style = MaterialTheme.typography.bodySmall)
                 Text("Mot de passe : ZIP (AES-256), 7z (AES-256). Création RAR et ISO non prises en charge.", color = Nf.c.textDim, style = MaterialTheme.typography.bodySmall)

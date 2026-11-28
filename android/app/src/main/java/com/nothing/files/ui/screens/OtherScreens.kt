@@ -81,7 +81,7 @@ fun CategoryScreen(state: AppState, cat: Category) {
     Box(Modifier.fillMaxSize().background(Nf.c.bg)) {
         Column(Modifier.fillMaxSize()) {
             if (selected.isNotEmpty()) SelectionTopBar(selected.size, { selected = emptySet() }, { selected = list.map { it.path }.toSet() })
-            else NfTopBar(cat.label, items?.let { "${it.size} élément(s) · ${formatSize(it.sumOf { f -> f.size })}" }, onBack = { state.pop() }) {
+            else NfTopBar(cat.label, items?.let { "${it.size} élément(s) · ${formatSize(it.sumOf { f -> f.size })}" }, dotTitle = true, onBack = { state.pop() }) {
                 IconButton(onClick = { grid = !grid }) { Icon(if (grid) Icons.Outlined.ViewList else Icons.Outlined.GridView, "Changer de vue", tint = Nf.c.text) }
             }
             if (items != null && list.isEmpty()) EmptyState("Rien ici", "Aucun fichier de cette catégorie dans les emplacements autorisés.")
@@ -134,7 +134,7 @@ fun SearchScreen(state: AppState, root: String) {
     Box(Modifier.fillMaxSize().background(Nf.c.bg)) {
         Column(Modifier.fillMaxSize()) {
             if (selected.isNotEmpty()) SelectionTopBar(selected.size, { selected = emptySet() }, { selected = filtered.map { it.path }.toSet() })
-            else NfTopBar("Rechercher", "dans " + (if (root == a.repo.rootPath) "Stockage interne" else root.substringAfterLast('/')), onBack = { state.pop() })
+            else NfTopBar("Rechercher", "dans " + (if (root == a.repo.rootPath) "Stockage interne" else root.substringAfterLast('/')), dotTitle = true, onBack = { state.pop() })
             OutlinedTextField(
                 q, { q = it }, singleLine = true, placeholder = { Text("Nom ou extension (ex. .pdf)") },
                 colors = nfFieldColors(), shape = RoundedCornerShape(50),
@@ -184,7 +184,7 @@ fun FavoritesScreen(state: AppState) {
     var items by remember { mutableStateOf<List<FileItem>>(emptyList()) }
     LaunchedEffect(favs) { items = withContext(Dispatchers.IO) { favs.map { File(it) }.filter { it.exists() }.map { a.repo.toItem(it) } } }
     Column(Modifier.fillMaxSize().background(Nf.c.bg)) {
-        NfTopBar("Favoris", "${items.size} élément(s)", onBack = { state.pop() })
+        NfTopBar("Favoris", "${items.size} élément(s)", dotTitle = true, onBack = { state.pop() })
         if (items.isEmpty()) EmptyState("Aucun favori", "Ajoutez un fichier ou un dossier aux favoris depuis son menu.")
         FileCollection(items, false, emptySet(), settings.showExtensions, settings.thumbnails, onClick = { fa.open(it) }, onLong = { fa.toggleFavorite(it.path) })
     }
@@ -202,7 +202,7 @@ fun TrashScreen(state: AppState) {
     LaunchedEffect(Unit) { a.tasks.events.collect { reload++ } }
     val c = Nf.c
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        NfTopBar("Corbeille", "${trashed.size} élément(s) · ${formatSize(trashed.sumOf { it.size })}", onBack = { state.pop() }) {
+        NfTopBar("Corbeille", "${trashed.size} élément(s) · ${formatSize(trashed.sumOf { it.size })}", dotTitle = true, onBack = { state.pop() }) {
             if (trashed.isNotEmpty()) TextButton(onClick = { confirmEmpty = true }) { Text("Vider", color = c.danger) }
         }
         Text(
@@ -252,7 +252,7 @@ fun PermissionScreen(onGrant: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         Text(
             "Pour parcourir, copier et extraire vos fichiers comme un gestionnaire de fichiers, Android demande l'autorisation « Accès à tous les fichiers ».\n\n" +
-                "• Tout reste sur l'appareil : l'application n'a même pas la permission Internet.\n" +
+                "• Tout reste sur l'appareil : la seule connexion sert à vérifier les mises à jour sur GitHub (désactivable).\n" +
                 "• Les dossiers privés des autres applications (Android/data, Android/obb) restent protégés par Android.\n" +
                 "• Vous pouvez retirer cet accès à tout moment dans les réglages du téléphone.",
             color = c.textDim, style = MaterialTheme.typography.bodyMedium,

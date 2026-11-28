@@ -94,6 +94,7 @@ fun ExplorerScreen(state: AppState, path: String) {
         a.tasks.events.collect { ev -> if (ev.touchedDirs.any { it == path || it.startsWith("$path/") || path.startsWith("$it/") }) reload++ }
     }
 
+    androidx.compose.runtime.SideEffect { state.selectionActive = selected.isNotEmpty() }
     BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
     BackHandler(enabled = selected.isEmpty() && path != root && File(path).parent != null) {
         state.openFolder(File(path).parent!!)
@@ -175,7 +176,7 @@ fun ExplorerScreen(state: AppState, path: String) {
                 TextButton(onClick = { fa.paste(path) }) { Text("Coller ici", color = c.accent) }
             }
         } else if (selected.isEmpty() && error == null) {
-            Box(Modifier.align(Alignment.BottomEnd).padding(20.dp)) {
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 96.dp)) {
                 FloatingActionButton(onClick = { fabMenu = true }, containerColor = c.text, contentColor = c.bg, shape = RoundedCornerShape(18.dp)) {
                     Icon(Icons.Outlined.Add, "Créer")
                 }

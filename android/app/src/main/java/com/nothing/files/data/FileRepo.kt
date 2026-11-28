@@ -118,15 +118,7 @@ class FileRepo(private val context: Context) {
 
     private fun mediaQuery(cat: Category): List<FileItem> {
         val uri = MediaStore.Files.getContentUri("external")
-        val (selection, args) = when (cat) {
-            Category.IMAGES -> "${MediaStore.Files.FileColumns.MEDIA_TYPE}=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString())
-            Category.VIDEOS -> "${MediaStore.Files.FileColumns.MEDIA_TYPE}=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString())
-            Category.AUDIO -> "${MediaStore.Files.FileColumns.MEDIA_TYPE}=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_AUDIO.toString())
-            Category.DOCUMENTS -> extSelection(listOf("pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "ppt", "pptx", "txt", "md", "epub", "rtf", "csv"))
-            Category.ARCHIVES -> extSelection(listOf("zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "001"))
-            Category.APKS -> extSelection(listOf("apk", "apks", "xapk"))
-            Category.DOWNLOADS -> error("unreachable")
-        }
+        val (selection, args) = selectionFor(cat)
         val proj = arrayOf(
             MediaStore.Files.FileColumns.DATA,
             MediaStore.Files.FileColumns.SIZE,
@@ -144,6 +136,32 @@ class FileRepo(private val context: Context) {
             }
         }
         return out
+    }
+
+    /** Nombre d'éléments par catégorie (affiché sur les tuiles de l'accueil). */
+    suspend fun counts(): Map<Category, Int> = withContext(Dispatchers.IO) {
+        val out = HashMap<Category, Int>()
+        for (cat in Category.entries) {
+            out[cat] = runCatching {
+                if (cat == Category.DOWNLOADS) {
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).list()?.size ?: 0
+                } else {
+                    val (sel, args) = selectionFor(cat)
+                    context.contentResolver.query(MediaStore.Files.getContentUri("external"), arrayOf(MediaStore.Files.FileColumns._ID), sel, args, null)?.use { it.count } ?: 0
+                }
+            }.getOrDefault(0)
+        }
+        out
+    }
+
+    private fun selectionFor(cat: Category): Pair<String, Array<String>> = when (cat) {
+        Category.IMAGES -> "${MediaStore.Files.FileColumns.MEDIA_TYPE}=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString())
+        Category.VIDEOS -> "${MediaStore.Files.FileColumns.MEDIA_TYPE}=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString())
+        Category.AUDIO -> "${MediaStore.Files.FileColumns.MEDIA_TYPE}=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_AUDIO.toString())
+        Category.DOCUMENTS -> extSelection(listOf("pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "ppt", "pptx", "txt", "md", "epub", "rtf", "csv"))
+        Category.ARCHIVES -> extSelection(listOf("zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "001"))
+        Category.APKS -> extSelection(listOf("apk", "apks", "xapk"))
+        Category.DOWNLOADS -> "1=1" to emptyArray()
     }
 
     private fun extSelection(exts: List<String>): Pair<String, Array<String>> {

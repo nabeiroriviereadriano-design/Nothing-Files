@@ -55,7 +55,7 @@ import com.nothing.files.ui.theme.Nf
 
 /** Barre supérieure sobre : retour, titre, actions. */
 @Composable
-fun NfTopBar(title: String, subtitle: String? = null, onBack: (() -> Unit)?, actions: @Composable () -> Unit = {}) {
+fun NfTopBar(title: String, subtitle: String? = null, onBack: (() -> Unit)?, dotTitle: Boolean = false, actions: @Composable () -> Unit = {}) {
     val c = Nf.c
     Row(
         Modifier.fillMaxWidth().background(c.bg).statusBarsPadding().height(60.dp).padding(horizontal = 4.dp),
@@ -64,7 +64,10 @@ fun NfTopBar(title: String, subtitle: String? = null, onBack: (() -> Unit)?, act
         if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Retour", tint = c.text) }
         else Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f).padding(start = 4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (dotTitle) {
+                com.nothing.files.ui.components.DotMatrixText(title, c.text, dot = 3.dp)
+                Spacer(Modifier.height(4.dp))
+            } else Text(title, style = MaterialTheme.typography.titleLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         actions()

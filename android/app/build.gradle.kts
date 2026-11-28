@@ -22,8 +22,10 @@ android {
         applicationId = "com.nothing.files"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // En CI : versionCode = numéro de build, versionName = 1.0.<numéro> (voir build.yml).
+        versionCode = (System.getenv("NF_VERSION_CODE") ?: "1").toInt()
+        versionName = System.getenv("NF_VERSION_NAME") ?: "1.0.0-dev"
+        buildConfigField("String", "GITHUB_REPO", "\"nabeiroriviereadriano-design/Nothing-Files\"")
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
@@ -66,7 +68,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     lint {
         checkReleaseBuilds = false
         abortOnError = false

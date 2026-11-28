@@ -92,11 +92,11 @@ fun NothingTheme(settings: Settings, content: @Composable () -> Unit) {
     val f = FontFamily.Default
     val typo = Typography(
         headlineMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 28.sp, letterSpacing = (-0.5).sp),
-        titleLarge = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 20.sp),
+        titleLarge = TextStyle(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 20.sp, letterSpacing = (-0.2).sp),
         titleMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 16.sp),
         bodyLarge = TextStyle(fontFamily = f, fontSize = 16.sp),
         bodyMedium = TextStyle(fontFamily = f, fontSize = 14.sp),
-        bodySmall = TextStyle(fontFamily = f, fontSize = 12.sp, fontFeatureSettings = Tabular),
+        bodySmall = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, letterSpacing = 0.2.sp, fontFeatureSettings = Tabular),
         labelLarge = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 14.sp, letterSpacing = 0.4.sp),
         labelMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 12.sp, letterSpacing = 0.4.sp),
         labelSmall = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, letterSpacing = 1.6.sp),

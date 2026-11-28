@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Home
@@ -70,6 +72,7 @@ import com.nothing.files.ui.screens.SettingsScreen
 import com.nothing.files.ui.screens.TasksScreen
 import com.nothing.files.ui.screens.TrashScreen
 import com.nothing.files.ui.screens.rememberFileActions
+import com.nothing.files.ui.screens.UpdateDialog
 import com.nothing.files.ui.theme.LocalReduceMotion
 import com.nothing.files.ui.theme.Nf
 import com.nothing.files.ui.theme.NothingTheme
@@ -102,6 +105,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         handleIntent(intent)
+        if (app.prefs.settings.value.autoUpdateCheck) lifecycleScope.launch { app.updater.check(silent = true) }
         // L'autorisation peut être accordée dans les réglages système puis retour à l'app.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) { hasAccess = app.repo.hasAllFilesAccess() }
@@ -179,7 +183,7 @@ private fun Root(state: AppState) {
 
     Box(Modifier.fillMaxSize().background(c.bg)) {
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
                 AnimatedContent(
                     targetState = state.current,
                     transitionSpec = { if (reduce) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) else fadeIn(tween(140)) togetherWith fadeOut(tween(90)) },
@@ -199,13 +203,14 @@ private fun Root(state: AppState) {
                     }
                 }
             }
-            val showNav = state.current is Screen.Home || state.current is Screen.Explorer || state.current is Screen.Tasks
-            if (showNav) BottomNav(state)
         }
+        val showNav = (state.current is Screen.Home || state.current is Screen.Tasks || (state.current is Screen.Explorer && state.clip == null)) && !(state.selectionActive && state.current is Screen.Explorer)
+        if (showNav) Box(Modifier.align(Alignment.BottomCenter)) { BottomNav(state) }
+        UpdateDialog()
         state.snackbar?.let { msg ->
             LaunchedEffect(msg) { delay(2800); if (state.snackbar == msg) state.snackbar = null }
             Snackbar(
-                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 84.dp),
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 90.dp),
                 containerColor = c.text, contentColor = c.bg,
             ) { Text(msg) }
         }
@@ -216,37 +221,42 @@ private fun Root(state: AppState) {
 @Composable
 private fun app(): NothingFilesApp = com.nothing.files.ui.screens.app()
 
-/** Barre de navigation : 3 onglets, indicateur en point (au lieu d'une pastille Material). */
+/**
+ * Barre de navigation flottante façon Nothing : pilule sombre, onglet actif
+ * en cercle blanc, point rouge pour les tâches en cours.
+ */
 @Composable
 private fun BottomNav(state: AppState) {
     val c = Nf.c
     val tasks by app().tasks.tasks.collectAsState()
     val running = tasks.count { it.active }
-    Row(
-        Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding().height(64.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        NavItem(Icons.Outlined.Home, "Accueil", state.tab == Tab.HOME, Modifier.weight(1f)) { state.selectTab(Tab.HOME) }
-        NavItem(Icons.Outlined.Folder, "Parcourir", state.tab == Tab.BROWSE, Modifier.weight(1f)) { state.selectTab(Tab.BROWSE) }
-        NavItem(Icons.Outlined.TaskAlt, if (running > 0) "Tâches · $running" else "Tâches", state.tab == Tab.TASKS, Modifier.weight(1f), badge = running > 0) { state.selectTab(Tab.TASKS) }
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.clip(RoundedCornerShape(50)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(50)).padding(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NavItem(Icons.Outlined.Home, "Accueil", state.tab == Tab.HOME) { state.selectTab(Tab.HOME) }
+            NavItem(Icons.Outlined.Folder, "Parcourir", state.tab == Tab.BROWSE) { state.selectTab(Tab.BROWSE) }
+            NavItem(Icons.Outlined.TaskAlt, "Tâches", state.tab == Tab.TASKS, badge = running > 0) { state.selectTab(Tab.TASKS) }
+        }
     }
 }
 
 @Composable
-private fun NavItem(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier, badge: Boolean = false, onClick: () -> Unit) {
+private fun NavItem(icon: ImageVector, label: String, selected: Boolean, badge: Boolean = false, onClick: () -> Unit) {
     val c = Nf.c
-    Column(
-        modifier.fillMaxSize().clickable(role = Role.Tab, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    Row(
+        Modifier.height(48.dp).clip(RoundedCornerShape(50)).background(if (selected) c.text else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(role = Role.Tab, onClick = onClick).padding(horizontal = if (selected) 18.dp else 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
-            Icon(icon, contentDescription = null, tint = if (selected) c.text else c.textFaint)
+            Icon(icon, contentDescription = label, tint = if (selected) c.bg else c.textDim, modifier = Modifier.size(22.dp))
             if (badge) Box(Modifier.align(Alignment.TopEnd).size(7.dp).clip(CircleShape).background(c.accent))
         }
-        Spacer(Modifier.height(4.dp))
-        Text(label, style = MaterialTheme.typography.labelMedium, color = if (selected) c.text else c.textFaint)
-        Spacer(Modifier.height(3.dp))
-        Box(Modifier.size(4.dp).clip(CircleShape).background(if (selected) c.accent else androidx.compose.ui.graphics.Color.Transparent))
+        if (selected) {
+            Spacer(Modifier.width(8.dp))
+            Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = c.bg)
+        }
     }
 }
