@@ -464,7 +464,9 @@ fn rar_read_extract_and_password() {
     extract_to(&u, &t.path().join("u"), None, vec![]).unwrap();
 }
 
+/// Lancé seul (`--ignored`) : le pic mémoire est mesuré pour tout le processus.
 #[test]
+#[ignore]
 fn memory_stays_bounded_on_large_file() {
     // 200 Mo traités en flux : la mémoire résidente ne doit pas suivre la taille.
     let t = tempfile::tempdir().unwrap();

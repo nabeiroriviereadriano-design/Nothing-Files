@@ -21,7 +21,9 @@ jobs:
         with: { workspaces: engine }
       - name: cargo test
         working-directory: engine
-        run: cargo test --release
+        run: |
+          cargo test --release
+          cargo test --release --test engine -- --ignored --test-threads=1 memory
 
   apk:
     name: APK Android
