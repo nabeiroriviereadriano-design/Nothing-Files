@@ -3,4 +3,5 @@
     <color name="nf_black">#000000</color>
     <color name="nf_white">#F2F2F0</color>
     <color name="nf_red">#D71921</color>
+    <color name="ic_launcher_background">#000000</color>
 </resources>
